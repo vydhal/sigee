@@ -19,6 +19,7 @@ import {
   AreaChart,
   Settings,
   ClipboardCheck,
+  Megaphone,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,7 @@ const navItems = [
   { href: '/professionals', label: 'Profissionais', icon: BookUser },
   { href: '/plans', label: 'Planos', icon: ClipboardList },
   { href: '/attendances', label: 'Atendimentos', icon: ClipboardCheck },
+  { href: '/communication', label: 'Comunicação', icon: Megaphone },
   { href: '/reports', label: 'Relatórios', icon: AreaChart },
 ];
 
