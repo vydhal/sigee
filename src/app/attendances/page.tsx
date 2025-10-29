@@ -4,6 +4,7 @@ import { CalendarClock, UserCheck, FileText, Building, Activity } from "lucide-r
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const features = [
   {
@@ -11,7 +12,8 @@ const features = [
     description: "Visualize e gerencie a agenda de atendimentos semanais e mensais.",
     icon: CalendarClock,
     href: "/attendances/schedule",
-    status: "Em breve",
+    status: "Disponível",
+    enabled: true,
   },
   {
     title: "Registro de Frequência",
@@ -19,6 +21,7 @@ const features = [
     icon: UserCheck,
     href: "/attendances/frequency",
     status: "Em breve",
+    enabled: false,
   },
   {
     title: "Relatórios Individuais",
@@ -26,6 +29,7 @@ const features = [
     icon: FileText,
     href: "/attendances/reports",
     status: "Em breve",
+    enabled: false,
   },
   {
     title: "Visitas Técnicas",
@@ -33,6 +37,7 @@ const features = [
     icon: Building,
     href: "/attendances/visits",
     status: "Em breve",
+    enabled: false,
   },
   {
     title: "Acompanhamento de Apoio",
@@ -40,6 +45,7 @@ const features = [
     icon: Activity,
     href: "/attendances/follow-up",
     status: "Em breve",
+    enabled: false,
   }
 ];
 
@@ -54,7 +60,7 @@ export default function AttendancesPage() {
         
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => (
-            <Card key={feature.title} className="flex flex-col">
+            <Card key={feature.title} className={cn("flex flex-col", !feature.enabled && "bg-muted/50")}>
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="flex flex-col gap-1">
@@ -66,8 +72,11 @@ export default function AttendancesPage() {
               </CardHeader>
               <CardContent className="flex-grow" />
               <CardFooter className="flex justify-between items-center">
-                 <span className="text-xs font-semibold text-primary">{feature.status}</span>
-                <Button variant="outline" size="sm" asChild>
+                 <span className={cn(
+                    "text-xs font-semibold",
+                    feature.enabled ? "text-primary" : "text-muted-foreground"
+                 )}>{feature.status}</span>
+                <Button variant="outline" size="sm" asChild disabled={!feature.enabled}>
                   <Link href={feature.href}>
                     Acessar <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
