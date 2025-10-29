@@ -5,13 +5,27 @@ import React, { useState } from 'react';
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Download, ExternalLink, Search, FileText, Book, FolderArchive, FileSymlink } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Search, FileText, Book, FolderArchive, PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
 
-const digitalLibraryItems = [
+type ResourceItem = {
+    title: string;
+    description: string;
+    type: string;
+    category: string;
+    action: "download" | "link";
+    url: string;
+};
+
+const initialDigitalLibraryItems: ResourceItem[] = [
     {
         title: "Modelo de Plano de Aula Inclusivo",
         description: "Template editável para criar planos de aula baseados nos princípios do DUA.",
@@ -38,7 +52,7 @@ const digitalLibraryItems = [
     }
 ];
 
-const officialReportsItems = [
+const initialOfficialReportsItems: ResourceItem[] = [
     {
         title: "Relatórios de Acompanhamento - Ana Silva",
         description: "Histórico completo dos relatórios de AEE da estudante Ana Silva.",
@@ -57,7 +71,7 @@ const officialReportsItems = [
     }
 ];
 
-const digitalFormsItems = [
+const initialDigitalFormsItems: ResourceItem[] = [
     {
         title: "Formulário de Plano AEE",
         description: "Modelo padrão para preenchimento do Plano de Atendimento Educacional Especializado.",
@@ -85,7 +99,7 @@ const digitalFormsItems = [
 ];
 
 
-const ResourceCard = ({ item }: { item: typeof digitalLibraryItems[0] }) => {
+const ResourceCard = ({ item }: { item: ResourceItem }) => {
     return (
         <Card className="flex flex-col">
             <CardHeader>
@@ -109,11 +123,64 @@ const ResourceCard = ({ item }: { item: typeof digitalLibraryItems[0] }) => {
 
 export default function MaterialsPage() {
     const [searchTerm, setSearchTerm] = useState('');
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    
+    const [libraryItems, setLibraryItems] = useState(initialDigitalLibraryItems);
+    const [reportItems, setReportItems] = useState(initialOfficialReportsItems);
+    const [formItems, setFormItems] = useState(initialDigitalFormsItems);
 
+    const [newMaterial, setNewMaterial] = useState({
+        title: '',
+        description: '',
+        category: '',
+        section: 'library',
+        action: 'download' as 'download' | 'link',
+        url: '',
+        type: ''
+    });
+
+    const handleAddMaterial = () => {
+        if (!newMaterial.title || !newMaterial.description || !newMaterial.category || !newMaterial.url) {
+            toast({
+                variant: 'destructive',
+                title: 'Campos Incompletos',
+                description: 'Por favor, preencha todos os campos obrigatórios.'
+            });
+            return;
+        }
+
+        const materialToAdd: ResourceItem = {
+            title: newMaterial.title,
+            description: newMaterial.description,
+            category: newMaterial.category,
+            action: newMaterial.action,
+            url: newMaterial.url,
+            type: newMaterial.type,
+        };
+
+        if (newMaterial.section === 'library') {
+            setLibraryItems(prev => [materialToAdd, ...prev]);
+        } else if (newMaterial.section === 'reports') {
+            setReportItems(prev => [materialToAdd, ...prev]);
+        } else if (newMaterial.section === 'forms') {
+            setFormItems(prev => [materialToAdd, ...prev]);
+        }
+        
+        toast({
+            title: 'Material Adicionado!',
+            description: `"${newMaterial.title}" foi adicionado com sucesso.`,
+            className: 'bg-accent text-accent-foreground border-accent'
+        });
+        
+        // Reset form and close dialog
+        setNewMaterial({ title: '', description: '', category: '', section: 'library', action: 'download', url: '', type: '' });
+        setIsDialogOpen(false);
+    }
+    
     // TODO: Implement search logic
-    const filteredLibrary = digitalLibraryItems;
-    const filteredReports = officialReportsItems;
-    const filteredForms = digitalFormsItems;
+    const filteredLibrary = libraryItems;
+    const filteredReports = reportItems;
+    const filteredForms = formItems;
 
     return (
         <DashboardLayout>
@@ -129,6 +196,72 @@ export default function MaterialsPage() {
                         <p className="text-muted-foreground">Compartilhamento de boas práticas e materiais acessíveis.</p>
                     </div>
                 </div>
+                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Cadastrar Material
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                            <DialogTitle>Cadastrar Novo Material</DialogTitle>
+                            <DialogDescription>
+                                Preencha as informações para adicionar um novo recurso ao repositório.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="title" className="text-right">Título</Label>
+                                <Input id="title" value={newMaterial.title} onChange={(e) => setNewMaterial({...newMaterial, title: e.target.value})} className="col-span-3" />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="description" className="text-right">Descrição</Label>
+                                <Textarea id="description" value={newMaterial.description} onChange={(e) => setNewMaterial({...newMaterial, description: e.target.value})} className="col-span-3" />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="section" className="text-right">Seção</Label>
+                                <Select value={newMaterial.section} onValueChange={(value) => setNewMaterial({...newMaterial, section: value})}>
+                                    <SelectTrigger className="col-span-3">
+                                        <SelectValue placeholder="Selecione a seção" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="library">Biblioteca Digital</SelectItem>
+                                        <SelectItem value="reports">Repositório de Relatórios</SelectItem>
+                                        <SelectItem value="forms">Formulários Digitais</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                             <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="category" className="text-right">Categoria</Label>
+                                <Input id="category" value={newMaterial.category} onChange={(e) => setNewMaterial({...newMaterial, category: e.target.value})} className="col-span-3" />
+                            </div>
+                             <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="type" className="text-right">Tipo</Label>
+                                <Input id="type" placeholder="Ex: PDF, Documento Word" value={newMaterial.type} onChange={(e) => setNewMaterial({...newMaterial, type: e.target.value})} className="col-span-3" />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="action" className="text-right">Ação</Label>
+                                <Select value={newMaterial.action} onValueChange={(value: 'download' | 'link') => setNewMaterial({...newMaterial, action: value})}>
+                                    <SelectTrigger className="col-span-3">
+                                        <SelectValue placeholder="Selecione a ação" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="download">Download</SelectItem>
+                                        <SelectItem value="link">Link Externo</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="url" className="text-right">URL</Label>
+                                <Input id="url" placeholder="Link para o arquivo ou site" value={newMaterial.url} onChange={(e) => setNewMaterial({...newMaterial, url: e.target.value})} className="col-span-3" />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button onClick={handleAddMaterial}>Salvar Material</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div>
             
             <div className="space-y-6">
@@ -172,3 +305,5 @@ export default function MaterialsPage() {
         </DashboardLayout>
     )
 }
+
+    
