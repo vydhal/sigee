@@ -239,6 +239,22 @@ export default function AnnouncementsPage() {
         }));
       };
 
+      const handleLike = (postId: number) => {
+        setAnnouncements(announcements.map(post => 
+            post.id === postId ? { ...post, likes: post.likes + 1 } : post
+        ));
+      };
+    
+      const handleComment = (postId: number) => {
+        setAnnouncements(announcements.map(post => 
+            post.id === postId ? { ...post, comments: post.comments + 1 } : post
+        ));
+        toast({
+            title: "Comentário adicionado!",
+            description: "Sua contagem de comentários foi atualizada.",
+        });
+      };
+
     return (
         <DashboardLayout>
             <div className="flex items-center justify-between mb-6">
@@ -404,16 +420,16 @@ export default function AnnouncementsPage() {
                             </CardContent>
                             <CardFooter className="flex flex-col items-start gap-4">
                                 <div className="flex gap-4 text-muted-foreground text-sm">
-                                    <span>{post.likes} Curtidas</span>
-                                    <span>{post.comments} Comentários</span>
+                                    <span>{post.likes} {post.likes === 1 ? 'Curtida' : 'Curtidas'}</span>
+                                    <span>{post.comments} {post.comments === 1 ? 'Comentário' : 'Comentários'}</span>
                                 </div>
                                 <Separator />
                                 <div className="flex w-full gap-2">
-                                    <Button variant="ghost" size="sm" className="flex-1">
+                                    <Button variant="ghost" size="sm" className="flex-1" onClick={() => handleLike(post.id)}>
                                         <ThumbsUp className="mr-2 h-4 w-4" />
                                         Curtir
                                     </Button>
-                                    <Button variant="ghost" size="sm" className="flex-1">
+                                    <Button variant="ghost" size="sm" className="flex-1" onClick={() => handleComment(post.id)}>
                                         <MessageCircle className="mr-2 h-4 w-4" />
                                         Comentar
                                     </Button>
@@ -428,5 +444,3 @@ export default function AnnouncementsPage() {
     )
 
 }
-
-    
