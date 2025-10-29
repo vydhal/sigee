@@ -14,6 +14,21 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+
+type PollOption = {
+    id: string;
+    text: string;
+    votes: number;
+};
+
+type Poll = {
+    question: string;
+    options: PollOption[];
+    totalVotes: number;
+};
+
 
 const initialAnnouncements = [
     {
@@ -27,6 +42,7 @@ const initialAnnouncements = [
         likes: 15,
         comments: 3,
         image: null,
+        poll: null,
     },
     {
         id: 2,
@@ -36,10 +52,19 @@ const initialAnnouncements = [
             avatar: "https://picsum.photos/seed/PROF001/40/40"
         },
         time: "1 dia atrás",
-        content: "Pessoal, compartilhei um novo artigo sobre estratégias de manejo comportamental para estudantes com TEA no nosso repositório de materiais. Acredito que pode ser muito útil para os casos que estamos acompanhando. Quem já deu uma olhada?",
+        content: "Pessoal, qual a opinião de vocês sobre a nova plataforma de relatórios? Estou coletando feedbacks.",
         likes: 22,
         comments: 8,
         image: null,
+        poll: {
+            question: "O que você achou da nova plataforma de relatórios?",
+            options: [
+                { id: "opt1", text: "Excelente, muito intuitiva", votes: 12 },
+                { id: "opt2", text: "Boa, mas precisa de melhorias", votes: 8 },
+                { id: "opt3", text: "Regular, difícil de usar", votes: 2 },
+            ],
+            totalVotes: 22,
+        }
     },
     {
         id: 3,
@@ -52,6 +77,7 @@ const initialAnnouncements = [
         likes: 8,
         comments: 1,
         image: "https://picsum.photos/seed/report/600/400",
+        poll: null,
     }
 ];
 
@@ -63,7 +89,12 @@ export default function AnnouncementsPage() {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [isMediaDialogOpen, setIsMediaDialogOpen] = useState(false);
-
+    
+    // Poll state
+    const [isPollDialogOpen, setIsPollDialogOpen] = useState(false);
+    const [pollPostContent, setPollPostContent] = useState("");
+    const [pollQuestion, setPollQuestion] = useState("");
+    const [pollOptions, setPollOptions] = useState([{ text: "" }, { text: "" }]);
 
     const handlePublish = () => {
         if (!newPostContent.trim()) {
@@ -86,6 +117,7 @@ export default function AnnouncementsPage() {
             likes: 0,
             comments: 0,
             image: null,
+            poll: null,
         };
 
         setAnnouncements([newPost, ...announcements]);
@@ -118,6 +150,7 @@ export default function AnnouncementsPage() {
             likes: 0,
             comments: 0,
             image: imagePreview,
+            poll: null,
         };
 
         setAnnouncements([newPost, ...announcements]);
@@ -142,6 +175,68 @@ export default function AnnouncementsPage() {
           };
           reader.readAsDataURL(file);
         }
+      };
+
+      const handlePollOptionChange = (index: number, value: string) => {
+        const newOptions = [...pollOptions];
+        newOptions[index].text = value;
+        setPollOptions(newOptions);
+      };
+    
+      const addPollOption = () => {
+        if (pollOptions.length < 5) { // Limit number of options
+          setPollOptions([...pollOptions, { text: "" }]);
+        }
+      };
+    
+      const handlePollPublish = () => {
+        if (!pollQuestion.trim()) {
+            toast({ variant: "destructive", title: "Pergunta Faltando", description: "A enquete precisa de uma pergunta." });
+            return;
+        }
+        const validOptions = pollOptions.filter(opt => opt.text.trim() !== "");
+        if (validOptions.length < 2) {
+            toast({ variant: "destructive", title: "Opções Insuficientes", description: "A enquete precisa de pelo menos duas opções." });
+            return;
+        }
+
+        const newPost = {
+            id: announcements.length + 1,
+            author: { name: "Gerente", avatar: "https://picsum.photos/seed/user/40/40" },
+            time: "agora mesmo",
+            content: pollPostContent,
+            likes: 0,
+            comments: 0,
+            image: null,
+            poll: {
+                question: pollQuestion,
+                options: validOptions.map((opt, i) => ({ id: `opt${i}`, text: opt.text, votes: 0 })),
+                totalVotes: 0,
+            },
+        };
+
+        setAnnouncements([newPost, ...announcements]);
+        // Reset state
+        setPollPostContent("");
+        setPollQuestion("");
+        setPollOptions([{ text: "" }, { text: "" }]);
+        setIsPollDialogOpen(false);
+        toast({ title: "Enquete Publicada!", description: "Sua enquete está ativa no mural.", className: 'bg-accent text-accent-foreground border-accent' });
+      };
+
+      const handleVote = (postId: number, selectedOptionId: string) => {
+        setAnnouncements(announcements.map(post => {
+            if (post.id === postId && post.poll) {
+                // In a real app, you'd check if the user has already voted.
+                // For this prototype, we'll just increment the votes.
+                const newOptions = post.poll.options.map(opt => 
+                    opt.id === selectedOptionId ? { ...opt, votes: opt.votes + 1 } : opt
+                );
+                const newTotalVotes = post.poll.totalVotes + 1;
+                return { ...post, poll: { ...post.poll, options: newOptions, totalVotes: newTotalVotes } };
+            }
+            return post;
+        }));
       };
 
     return (
@@ -217,10 +312,40 @@ export default function AnnouncementsPage() {
                                     </DialogFooter>
                                 </DialogContent>
                             </Dialog>
-                            <Button variant="ghost" size="sm">
-                                <BarChart3 className="mr-2 h-4 w-4" />
-                                Enquete
-                            </Button>
+                            <Dialog open={isPollDialogOpen} onOpenChange={setIsPollDialogOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" size="sm">
+                                        <BarChart3 className="mr-2 h-4 w-4" />
+                                        Enquete
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Criar Enquete</DialogTitle>
+                                        <DialogDescription>Adicione um texto, uma pergunta e opções para sua enquete.</DialogDescription>
+                                    </DialogHeader>
+                                    <div className="space-y-4">
+                                        <Textarea placeholder="Escreva sua mensagem (opcional)..." value={pollPostContent} onChange={(e) => setPollPostContent(e.target.value)} />
+                                        <Input placeholder="Qual é a sua pergunta?" value={pollQuestion} onChange={(e) => setPollQuestion(e.target.value)} className="font-semibold" />
+                                        <div className="space-y-2">
+                                            {pollOptions.map((opt, index) => (
+                                                <Input
+                                                    key={index}
+                                                    placeholder={`Opção ${index + 1}`}
+                                                    value={opt.text}
+                                                    onChange={(e) => handlePollOptionChange(index, e.target.value)}
+                                                />
+                                            ))}
+                                        </div>
+                                        {pollOptions.length < 5 && (
+                                            <Button variant="outline" size="sm" onClick={addPollOption} className="w-full">Adicionar Opção</Button>
+                                        )}
+                                    </div>
+                                    <DialogFooter>
+                                        <Button onClick={handlePollPublish}>Publicar Enquete</Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
                         </div>
                         <Button onClick={handlePublish}>
                             <Send className="mr-2 h-4 w-4" />
@@ -248,8 +373,32 @@ export default function AnnouncementsPage() {
                             <CardContent>
                                 {post.content && <p className="text-card-foreground/90 whitespace-pre-wrap mb-4">{post.content}</p>}
                                 {post.image && (
-                                    <div className="relative aspect-video rounded-lg overflow-hidden border">
+                                    <div className="relative aspect-video rounded-lg overflow-hidden border mb-4">
                                         <Image src={post.image} alt="Imagem da publicação" fill style={{objectFit: 'cover'}} />
+                                    </div>
+                                )}
+                                {post.poll && (
+                                    <div className="space-y-3">
+                                        <p className="font-semibold">{post.poll.question}</p>
+                                        <RadioGroup onValueChange={(value) => handleVote(post.id, value)}>
+                                            {post.poll.options.map((option) => {
+                                                const percentage = post.poll.totalVotes > 0 ? (option.votes / post.poll.totalVotes) * 100 : 0;
+                                                return (
+                                                    <div key={option.id}>
+                                                        <div className="relative flex items-center space-x-2 border rounded-md p-3 hover:bg-muted/50 cursor-pointer">
+                                                            <RadioGroupItem value={option.id} id={`${post.id}-${option.id}`} />
+                                                            <Label htmlFor={`${post.id}-${option.id}`} className="flex-1 cursor-pointer">{option.text}</Label>
+                                                            <span className="text-xs text-muted-foreground">{option.votes}</span>
+                                                            <div 
+                                                                className="absolute top-0 left-0 h-full bg-primary/10 rounded-md -z-10"
+                                                                style={{ width: `${percentage}%` }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                )
+                                            })}
+                                        </RadioGroup>
+                                        <p className="text-xs text-muted-foreground pt-2">{post.poll.totalVotes} votos</p>
                                     </div>
                                 )}
                             </CardContent>
@@ -277,5 +426,7 @@ export default function AnnouncementsPage() {
 
         </DashboardLayout>
     )
+
+}
 
     
