@@ -11,8 +11,20 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AppointmentForm } from '@/components/appointment-form';
 
-const mockAppointments = {
+type Appointment = {
+    time: string;
+    student: string;
+    type: string;
+};
+
+type AppointmentsByDate = {
+    [key: string]: Appointment[];
+};
+
+const initialAppointments: AppointmentsByDate = {
     "2024-07-25": [
         { time: "09:00", student: "Ana Silva", type: "PAEE" },
         { time: "10:00", student: "Bruno Costa", type: "PEI" },
@@ -26,9 +38,27 @@ const mockAppointments = {
 
 export default function SchedulePage() {
     const [date, setDate] = useState<Date | undefined>(new Date());
+    const [appointments, setAppointments] = useState<AppointmentsByDate>(initialAppointments);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     const selectedDateString = date ? format(date, 'yyyy-MM-dd') : '';
-    const appointmentsForSelectedDay = mockAppointments[selectedDateString as keyof typeof mockAppointments] || [];
+    const appointmentsForSelectedDay = appointments[selectedDateString] || [];
+
+    const handleAddAppointment = (newAppointment: { student: string; time: string; type: string; }) => {
+        if (!date) return;
+        const dateKey = format(date, 'yyyy-MM-dd');
+        
+        setAppointments(prev => {
+            const dayAppointments = prev[dateKey] ? [...prev[dateKey], newAppointment] : [newAppointment];
+            // Sort appointments by time
+            dayAppointments.sort((a, b) => a.time.localeCompare(b.time));
+            return {
+                ...prev,
+                [dateKey]: dayAppointments,
+            };
+        });
+        setIsDialogOpen(false); 
+    };
 
     return (
         <DashboardLayout>
@@ -45,10 +75,26 @@ export default function SchedulePage() {
                             <p className="text-muted-foreground">Visualize e gerencie os atendimentos.</p>
                         </div>
                     </div>
-                    <Button>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Agendar Atendimento
-                    </Button>
+                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Agendar Atendimento
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>Agendar Atendimento</DialogTitle>
+                                <DialogDescription>
+                                    Preencha os dados para criar um novo agendamento para {date ? format(date, "dd/MM/yyyy") : ''}.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <AppointmentForm 
+                                selectedDate={date} 
+                                onSubmit={handleAddAppointment} 
+                            />
+                        </DialogContent>
+                    </Dialog>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
