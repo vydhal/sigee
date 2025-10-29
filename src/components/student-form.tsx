@@ -6,14 +6,14 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon, Upload } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 
@@ -27,6 +27,8 @@ const studentFormSchema = z.object({
   address: z.string().min(5, "O endereço é obrigatório."),
   diagnosis: z.string().min(3, "O diagnóstico é obrigatório."),
   specialNeeds: z.string().optional(),
+  interventionHistory: z.string().optional(),
+  medicalReport: z.any().optional(),
   schoolGrade: z.string().min(1, "A série/ano é obrigatória."),
   schoolShift: z.string().min(1, "O turno é obrigatório."),
   schoolClass: z.string().min(1, "A turma é obrigatória."),
@@ -41,7 +43,8 @@ export function StudentForm() {
     defaultValues: {
         socialName: "",
         fatherName: "",
-        specialNeeds: ""
+        specialNeeds: "",
+        interventionHistory: ""
     }
   });
 
@@ -198,13 +201,48 @@ export function StudentForm() {
                     name="specialNeeds"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Necessidades Específicas (Opcional)</FormLabel>
+                        <FormLabel>Necessidades Específicas / Nível de Suporte (Opcional)</FormLabel>
                         <FormControl>
-                            <Textarea placeholder="Descreva as necessidades específicas de apoio" {...field} />
+                            <Textarea placeholder="Descreva as necessidades de apoio (Ex: TEA Nível 1, DI, DV)" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
+                />
+                <FormField
+                    control={form.control}
+                    name="interventionHistory"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Histórico de Atendimentos e Intervenções (Opcional)</FormLabel>
+                        <FormControl>
+                            <Textarea placeholder="Descreva os atendimentos educacionais e clínicos já realizados" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                  control={form.control}
+                  name="medicalReport"
+                  render={({ field: { onChange, value, ...rest } }) => (
+                    <FormItem>
+                      <FormLabel>Laudo Médico (PDF)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="file"
+                          accept="application/pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            onChange(file);
+                          }}
+                          {...rest}
+                        />
+                      </FormControl>
+                      <FormDescription>Anexe o laudo ou outros documentos relevantes em formato PDF.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
                 <div className="grid grid-cols-2 gap-4">
                     <FormField
@@ -268,3 +306,4 @@ export function StudentForm() {
   );
 }
 
+    
