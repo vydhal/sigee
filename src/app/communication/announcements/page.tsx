@@ -1,17 +1,18 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Send, MessageCircle, ThumbsUp } from "lucide-react";
+import { ArrowLeft, Send, MessageCircle, ThumbsUp, FileImage, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
 
-const announcements = [
+const initialAnnouncements = [
     {
         id: 1,
         author: {
@@ -49,6 +50,41 @@ const announcements = [
 ];
 
 export default function AnnouncementsPage() {
+    const { toast } = useToast();
+    const [announcements, setAnnouncements] = useState(initialAnnouncements);
+    const [newPostContent, setNewPostContent] = useState("");
+
+    const handlePublish = () => {
+        if (!newPostContent.trim()) {
+            toast({
+                variant: "destructive",
+                title: "Conteúdo Vazio",
+                description: "Você não pode criar uma publicação vazia.",
+            });
+            return;
+        }
+
+        const newPost = {
+            id: announcements.length + 1,
+            author: {
+                name: "Gerente", 
+                avatar: "https://picsum.photos/seed/user/40/40"
+            },
+            time: "agora mesmo",
+            content: newPostContent,
+            likes: 0,
+            comments: 0,
+        };
+
+        setAnnouncements([newPost, ...announcements]);
+        setNewPostContent("");
+        toast({
+            title: "Publicado!",
+            description: "Seu aviso foi publicado no mural.",
+            className: 'bg-accent text-accent-foreground border-accent'
+        });
+    };
+
     return (
         <DashboardLayout>
             <div className="flex items-center justify-between mb-6">
@@ -82,12 +118,24 @@ export default function AnnouncementsPage() {
                                     placeholder="No que você está pensando?" 
                                     className="w-full border-none focus-visible:ring-0 shadow-none text-base p-0"
                                     rows={3}
+                                    value={newPostContent}
+                                    onChange={(e) => setNewPostContent(e.target.value)}
                                 />
                             </div>
                         </div>
                     </CardContent>
-                    <CardFooter className="flex justify-end">
-                        <Button>
+                    <CardFooter className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex gap-2">
+                             <Button variant="ghost" size="sm">
+                                <FileImage className="mr-2 h-4 w-4" />
+                                Mídia
+                            </Button>
+                            <Button variant="ghost" size="sm">
+                                <BarChart3 className="mr-2 h-4 w-4" />
+                                Enquete
+                            </Button>
+                        </div>
+                        <Button onClick={handlePublish}>
                             <Send className="mr-2 h-4 w-4" />
                             Publicar
                         </Button>
