@@ -1,3 +1,4 @@
+
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Megaphone, MessageSquare, BookOpen, Bell } from "lucide-react";
@@ -12,32 +13,32 @@ const features = [
     description: "Comunicados e informes técnicos para toda a equipe.",
     icon: Megaphone,
     href: "/communication/announcements",
-    status: "Em Breve",
-    enabled: false,
+    status: "Disponível",
+    enabled: true,
   },
   {
     title: "Chat Interno",
     description: "Troca de mensagens entre equipes, gestores e apoios.",
     icon: MessageSquare,
     href: "/communication/chat",
-    status: "Em Breve",
-    enabled: false,
+    status: "Disponível",
+    enabled: true,
   },
   {
     title: "Materiais Pedagógicos",
     description: "Compartilhamento de boas práticas e materiais acessíveis.",
     icon: BookOpen,
     href: "/communication/materials",
-    status: "Em Breve",
-    enabled: false,
+    status: "Disponível",
+    enabled: true,
   },
   {
     title: "Notificações",
     description: "Alertas sobre prazos de relatórios e replanejamentos.",
     icon: Bell,
     href: "/communication/notifications",
-    status: "Em Breve",
-    enabled: false,
+    status: "Disponível",
+    enabled: true,
   },
 ];
 
