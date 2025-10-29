@@ -18,7 +18,7 @@ import {
   ClipboardList,
   AreaChart,
   Settings,
-  Users,
+  ClipboardCheck,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,7 @@ const navItems = [
   { href: '/students', label: 'Estudantes', icon: GraduationCap },
   { href: '/professionals', label: 'Profissionais', icon: BookUser },
   { href: '/plans', label: 'Planos', icon: ClipboardList },
+  { href: '/attendances', label: 'Atendimentos', icon: ClipboardCheck },
   { href: '/reports', label: 'Relatórios', icon: AreaChart },
 ];
 
