@@ -18,9 +18,11 @@ import {
   ClipboardList,
   AreaChart,
   Settings,
+  Users,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 function Logo() {
   return (
@@ -66,7 +68,17 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
-            <div className="flex items-center gap-3">
+             <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild tooltip="Configurações">
+                     <Link href="/settings/access">
+                      <Settings />
+                      <span>Configurações</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+             </SidebarMenu>
+            <div className="flex items-center gap-3 border-t border-sidebar-border pt-2">
               <Avatar className="h-9 w-9">
                 <AvatarImage src="https://picsum.photos/seed/user/40/40" alt="Avatar do usuário" />
                 <AvatarFallback>GE</AvatarFallback>
@@ -81,10 +93,21 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <div className="flex-1 md:pl-[var(--sidebar-width-icon)] group-data-[state=expanded]:md:pl-[var(--sidebar-width)] transition-[padding-left] duration-200">
           <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:justify-end">
              <SidebarTrigger className="md:hidden" />
-             <Button variant="ghost" size="icon">
-                <Settings className="h-5 w-5" />
-                <span className="sr-only">Configurações</span>
-             </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <Settings className="h-5 w-5" />
+                    <span className="sr-only">Configurações</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Configurações</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild><Link href="/settings/access">Usuários e Acessos</Link></DropdownMenuItem>
+                  <DropdownMenuItem>Faturamento</DropdownMenuItem>
+                  <DropdownMenuItem>Minha Conta</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
           </header>
           <main className="p-4 sm:p-6 lg:p-8">{children}</main>
         </div>
