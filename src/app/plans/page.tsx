@@ -51,12 +51,12 @@ export default function PlansPage() {
                     <h1 className="font-headline text-3xl font-bold tracking-tight">Planos Pedagógicos</h1>
                     <p className="text-muted-foreground">Criação e acompanhamento de planos educacionais.</p>
                 </div>
-                {/* <Link href="/plans/new" passHref> */}
-                    <Button disabled>
+                <Link href="/plans/new" passHref>
+                    <Button>
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Criar Novo Plano
                     </Button>
-                {/* </Link> */}
+                </Link>
             </div>
             <Card className="mt-8">
                 <CardHeader>
