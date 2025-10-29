@@ -5,12 +5,15 @@ import React, { useState } from 'react';
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Send, MessageCircle, ThumbsUp, FileImage, BarChart3 } from "lucide-react";
+import { ArrowLeft, Send, MessageCircle, ThumbsUp, FileImage, BarChart3, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import Image from 'next/image';
 
 const initialAnnouncements = [
     {
@@ -23,6 +26,7 @@ const initialAnnouncements = [
         content: "Lembrete: A formação sobre novas ferramentas de ensino inclusivo será nesta sexta-feira, às 14h, na sala de reuniões. A presença de todos os professores de AEE é fundamental. Contamos com vocês!",
         likes: 15,
         comments: 3,
+        image: null,
     },
     {
         id: 2,
@@ -35,6 +39,7 @@ const initialAnnouncements = [
         content: "Pessoal, compartilhei um novo artigo sobre estratégias de manejo comportamental para estudantes com TEA no nosso repositório de materiais. Acredito que pode ser muito útil para os casos que estamos acompanhando. Quem já deu uma olhada?",
         likes: 22,
         comments: 8,
+        image: null,
     },
     {
         id: 3,
@@ -46,6 +51,7 @@ const initialAnnouncements = [
         content: "Atenção: O prazo final para entrega dos relatórios de acompanhamento individual do primeiro semestre foi prorrogado para o dia 30. Por favor, certifiquem-se de que todos os documentos estejam atualizados no sistema até essa data.",
         likes: 8,
         comments: 1,
+        image: "https://picsum.photos/seed/report/600/400",
     }
 ];
 
@@ -53,6 +59,11 @@ export default function AnnouncementsPage() {
     const { toast } = useToast();
     const [announcements, setAnnouncements] = useState(initialAnnouncements);
     const [newPostContent, setNewPostContent] = useState("");
+    const [mediaPostContent, setMediaPostContent] = useState("");
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [isMediaDialogOpen, setIsMediaDialogOpen] = useState(false);
+
 
     const handlePublish = () => {
         if (!newPostContent.trim()) {
@@ -74,6 +85,7 @@ export default function AnnouncementsPage() {
             content: newPostContent,
             likes: 0,
             comments: 0,
+            image: null,
         };
 
         setAnnouncements([newPost, ...announcements]);
@@ -84,6 +96,53 @@ export default function AnnouncementsPage() {
             className: 'bg-accent text-accent-foreground border-accent'
         });
     };
+    
+    const handleMediaPublish = () => {
+        if (!mediaPostContent.trim() && !imageFile) {
+            toast({
+                variant: "destructive",
+                title: "Conteúdo Vazio",
+                description: "Sua publicação precisa de um texto ou uma imagem.",
+            });
+            return;
+        }
+
+        const newPost = {
+            id: announcements.length + 1,
+            author: {
+                name: "Gerente", 
+                avatar: "https://picsum.photos/seed/user/40/40"
+            },
+            time: "agora mesmo",
+            content: mediaPostContent,
+            likes: 0,
+            comments: 0,
+            image: imagePreview,
+        };
+
+        setAnnouncements([newPost, ...announcements]);
+        setMediaPostContent("");
+        setImageFile(null);
+        setImagePreview(null);
+        setIsMediaDialogOpen(false);
+        toast({
+            title: "Publicado!",
+            description: "Sua publicação com mídia foi enviada.",
+            className: 'bg-accent text-accent-foreground border-accent'
+        });
+    }
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            setImagePreview(reader.result as string);
+            setImageFile(file);
+          };
+          reader.readAsDataURL(file);
+        }
+      };
 
     return (
         <DashboardLayout>
@@ -126,10 +185,38 @@ export default function AnnouncementsPage() {
                     </CardContent>
                     <CardFooter className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex gap-2">
-                             <Button variant="ghost" size="sm">
-                                <FileImage className="mr-2 h-4 w-4" />
-                                Mídia
-                            </Button>
+                            <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" size="sm">
+                                        <FileImage className="mr-2 h-4 w-4" />
+                                        Mídia
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Criar publicação com mídia</DialogTitle>
+                                        <DialogDescription>
+                                            Adicione um texto e uma imagem à sua publicação.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="space-y-4">
+                                        <Textarea 
+                                            placeholder="Escreva sua mensagem..."
+                                            value={mediaPostContent}
+                                            onChange={(e) => setMediaPostContent(e.target.value)}
+                                        />
+                                        <Input type="file" accept="image/*" onChange={handleFileChange} />
+                                        {imagePreview && (
+                                            <div className="relative mt-2">
+                                                <Image width={500} height={300} src={imagePreview} alt="Pré-visualização" className="rounded-md object-cover max-h-60 w-full" />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <DialogFooter>
+                                        <Button onClick={handleMediaPublish}>Publicar</Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
                             <Button variant="ghost" size="sm">
                                 <BarChart3 className="mr-2 h-4 w-4" />
                                 Enquete
@@ -159,7 +246,12 @@ export default function AnnouncementsPage() {
                                 </div>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-card-foreground/90 whitespace-pre-wrap">{post.content}</p>
+                                {post.content && <p className="text-card-foreground/90 whitespace-pre-wrap mb-4">{post.content}</p>}
+                                {post.image && (
+                                    <div className="relative aspect-video rounded-lg overflow-hidden border">
+                                        <Image src={post.image} alt="Imagem da publicação" fill style={{objectFit: 'cover'}} />
+                                    </div>
+                                )}
                             </CardContent>
                             <CardFooter className="flex flex-col items-start gap-4">
                                 <div className="flex gap-4 text-muted-foreground text-sm">
@@ -185,4 +277,5 @@ export default function AnnouncementsPage() {
 
         </DashboardLayout>
     )
-}
+
+    
