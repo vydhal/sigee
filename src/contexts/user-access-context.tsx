@@ -21,10 +21,10 @@ const initialUsers: User[] = [
     {
         id: "USR001",
         name: "Carlos Mendes",
-        email: "carlos.mendes@email.com",
-        role: "Gerente da Educação Especial Inclusiva",
+        email: "admin@sigee.com",
+        role: "Super Admin",
         status: "Ativo",
-        avatar: "https://picsum.photos/seed/user1/40/40",
+        avatar: "https://picsum.photos/seed/user/40/40",
     },
     {
         id: "USR002",

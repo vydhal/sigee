@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useUserAccess } from "@/contexts/user-access-context";
 
 const roles = [
+    "Super Admin",
     "Gerente da Educação Especial Inclusiva",
     "Assessor financeiro",
     "Psicólogo",

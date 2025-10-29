@@ -84,11 +84,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-3 border-t border-sidebar-border pt-2">
               <Avatar className="h-9 w-9">
                 <AvatarImage src="https://picsum.photos/seed/user/40/40" alt="Avatar do usuário" />
-                <AvatarFallback>GE</AvatarFallback>
+                <AvatarFallback>SA</AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
-                <span className="text-sm font-medium text-sidebar-foreground">Gerente</span>
-                <span className="text-xs text-sidebar-foreground/70">gerente@email.com</span>
+                <span className="text-sm font-medium text-sidebar-foreground">Super Admin</span>
+                <span className="text-xs text-sidebar-foreground/70">admin@sigee.com</span>
               </div>
             </div>
           </SidebarFooter>

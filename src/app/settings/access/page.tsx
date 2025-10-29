@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUserAccess } from '@/contexts/user-access-context';
 
 const roles = [
+    "Super Admin",
     "Gerente da Educação Especial Inclusiva",
     "Assessor financeiro",
     "Psicólogo",
