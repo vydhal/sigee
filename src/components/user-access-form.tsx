@@ -12,6 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { useUserAccess } from "@/contexts/user-access-context";
 
 const roles = [
     "Gerente da Educação Especial Inclusiva",
@@ -42,7 +43,9 @@ type UserAccessFormValues = z.infer<typeof userAccessFormSchema>;
 
 export function UserAccessForm() {
   const router = useRouter();
+  const { addUser } = useUserAccess();
   const [showPassword, setShowPassword] = useState(false);
+  
   const form = useForm<UserAccessFormValues>({
     resolver: zodResolver(userAccessFormSchema),
     defaultValues: {
@@ -55,8 +58,14 @@ export function UserAccessForm() {
 
   async function onSubmit(data: UserAccessFormValues) {
     try {
-      // Aqui você faria a chamada para a sua API/ação de servidor para criar o usuário
-      console.log(data);
+      addUser({
+        id: `USR${Math.floor(Math.random() * 1000)}`,
+        name: data.fullName,
+        email: data.email,
+        role: data.role,
+        status: "Ativo",
+        avatar: `https://picsum.photos/seed/user${Math.floor(Math.random() * 100)}/40/40`,
+      });
       toast({
         title: "Sucesso!",
         description: "Usuário criado com sucesso.",

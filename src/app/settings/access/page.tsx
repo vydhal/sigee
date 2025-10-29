@@ -1,4 +1,7 @@
 
+"use client";
+
+import React from 'react';
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,49 +11,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
-const users = [
-  {
-    id: "USR001",
-    name: "Carlos Mendes",
-    email: "carlos.mendes@email.com",
-    role: "Gerente da Educação Especial Inclusiva",
-    status: "Ativo",
-    avatar: "https://picsum.photos/seed/user1/40/40",
-  },
-  {
-    id: "USR002",
-    name: "Beatriz Almeida",
-    email: "beatriz.almeida@email.com",
-    role: "Psicólogo",
-    status: "Ativo",
-    avatar: "https://picsum.photos/seed/user2/40/40",
-  },
-  {
-    id: "USR003",
-    name: "Roberto Campos",
-    email: "roberto.campos@email.com",
-    role: "Professor de AEE",
-    status: "Inativo",
-    avatar: "https://picsum.photos/seed/user3/40/40",
-  },
-  {
-    id: "USR004",
-    name: "Fernanda Souza",
-    email: "fernanda.souza@email.com",
-    role: "Coordenador de Acessibilidade",
-    status: "Ativo",
-    avatar: "https://picsum.photos/seed/user4/40/40",
-  },
-  {
-    id: "USR005",
-    name: "Lucas Pereira",
-    email: "lucas.pereira@email.com",
-    role: "Família/Responsável",
-    status: "Pendente",
-     avatar: "https://picsum.photos/seed/user5/40/40",
-  },
-];
+import { useUserAccess } from '@/contexts/user-access-context';
 
 const roles = [
     "Gerente da Educação Especial Inclusiva",
@@ -72,6 +33,8 @@ const roles = [
 
 
 export default function AccessManagementPage() {
+    const { users } = useUserAccess();
+
     return (
         <DashboardLayout>
             <div className="flex items-center justify-between gap-2">

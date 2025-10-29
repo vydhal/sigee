@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import { UserAccessProvider } from '@/contexts/user-access-context';
 
 export const metadata: Metadata = {
   title: 'EducaTech Inclusiva',
@@ -21,7 +22,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <UserAccessProvider>
+          {children}
+        </UserAccessProvider>
         <Toaster />
       </body>
     </html>
