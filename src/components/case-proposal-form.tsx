@@ -121,8 +121,7 @@ export function CaseProposalForm() {
             });
         } else if (state.message && state.data) {
              toast({
-                variant: 'default',
-                title: 'Sucesso',
+                title: 'Sucesso!',
                 description: state.message,
                 className: 'bg-accent text-accent-foreground border-accent'
             });
