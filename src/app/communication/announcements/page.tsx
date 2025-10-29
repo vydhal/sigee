@@ -29,6 +29,11 @@ type Poll = {
     totalVotes: number;
 };
 
+type Comment = {
+    author: { name: string; avatar: string; };
+    content: string;
+    time: string;
+};
 
 const initialAnnouncements = [
     {
@@ -40,9 +45,14 @@ const initialAnnouncements = [
         time: "2h atrás",
         content: "Lembrete: A formação sobre novas ferramentas de ensino inclusivo será nesta sexta-feira, às 14h, na sala de reuniões. A presença de todos os professores de AEE é fundamental. Contamos com vocês!",
         likes: 15,
-        comments: 3,
+        commentsCount: 3,
         image: null,
         poll: null,
+        commentsList: [
+            { author: { name: 'Mariana Lima', avatar: 'https://picsum.photos/seed/PROF001/40/40' }, content: 'Confirmado! Estarei lá.', time: '1h atrás' },
+            { author: { name: 'João Pereira', avatar: 'https://picsum.photos/seed/PROF002/40/40' }, content: 'Obrigado pelo lembrete!', time: '45m atrás' },
+            { author: { name: 'Sofia Costa', avatar: 'https://picsum.photos/seed/PROF003/40/40' }, content: 'Não poderei comparecer, estarei em uma visita técnica externa.', time: '30m atrás' },
+        ]
     },
     {
         id: 2,
@@ -54,7 +64,7 @@ const initialAnnouncements = [
         time: "1 dia atrás",
         content: "Pessoal, qual a opinião de vocês sobre a nova plataforma de relatórios? Estou coletando feedbacks.",
         likes: 22,
-        comments: 8,
+        commentsCount: 2,
         image: null,
         poll: {
             question: "O que você achou da nova plataforma de relatórios?",
@@ -64,7 +74,11 @@ const initialAnnouncements = [
                 { id: "opt3", text: "Regular, difícil de usar", votes: 2 },
             ],
             totalVotes: 22,
-        }
+        },
+        commentsList: [
+             { author: { name: 'Roberto Campos', avatar: 'https://picsum.photos/seed/user3/40/40' }, content: 'Achei ótima, facilitou muito meu trabalho.', time: '20h atrás' },
+             { author: { name: 'Fernanda Souza', avatar: 'https://picsum.photos/seed/user4/40/40' }, content: 'Concordo, mas a exportação para PDF poderia ser melhor.', time: '18h atrás' },
+        ]
     },
     {
         id: 3,
@@ -75,9 +89,12 @@ const initialAnnouncements = [
         time: "3 dias atrás",
         content: "Atenção: O prazo final para entrega dos relatórios de acompanhamento individual do primeiro semestre foi prorrogado para o dia 30. Por favor, certifiquem-se de que todos os documentos estejam atualizados no sistema até essa data.",
         likes: 8,
-        comments: 1,
+        commentsCount: 1,
         image: "https://picsum.photos/seed/report/600/400",
         poll: null,
+        commentsList: [
+            { author: { name: 'Carlos Mendes', avatar: 'https://picsum.photos/seed/user1/40/40' }, content: 'Obrigado pela informação!', time: '2 dias atrás' }
+        ]
     }
 ];
 
@@ -95,6 +112,11 @@ export default function AnnouncementsPage() {
     const [pollPostContent, setPollPostContent] = useState("");
     const [pollQuestion, setPollQuestion] = useState("");
     const [pollOptions, setPollOptions] = useState([{ text: "" }, { text: "" }]);
+
+    // Comment state
+    const [visibleComments, setVisibleComments] = useState<Record<number, boolean>>({});
+    const [newComment, setNewComment] = useState<Record<number, string>>({});
+
 
     const handlePublish = () => {
         if (!newPostContent.trim()) {
@@ -115,9 +137,10 @@ export default function AnnouncementsPage() {
             time: "agora mesmo",
             content: newPostContent,
             likes: 0,
-            comments: 0,
+            commentsCount: 0,
             image: null,
             poll: null,
+            commentsList: [],
         };
 
         setAnnouncements([newPost, ...announcements]);
@@ -148,9 +171,10 @@ export default function AnnouncementsPage() {
             time: "agora mesmo",
             content: mediaPostContent,
             likes: 0,
-            comments: 0,
+            commentsCount: 0,
             image: imagePreview,
             poll: null,
+            commentsList: [],
         };
 
         setAnnouncements([newPost, ...announcements]);
@@ -206,13 +230,14 @@ export default function AnnouncementsPage() {
             time: "agora mesmo",
             content: pollPostContent,
             likes: 0,
-            comments: 0,
+            commentsCount: 0,
             image: null,
             poll: {
                 question: pollQuestion,
                 options: validOptions.map((opt, i) => ({ id: `opt${i}`, text: opt.text, votes: 0 })),
                 totalVotes: 0,
             },
+            commentsList: [],
         };
 
         setAnnouncements([newPost, ...announcements]);
@@ -227,8 +252,6 @@ export default function AnnouncementsPage() {
       const handleVote = (postId: number, selectedOptionId: string) => {
         setAnnouncements(announcements.map(post => {
             if (post.id === postId && post.poll) {
-                // In a real app, you'd check if the user has already voted.
-                // For this prototype, we'll just increment the votes.
                 const newOptions = post.poll.options.map(opt => 
                     opt.id === selectedOptionId ? { ...opt, votes: opt.votes + 1 } : opt
                 );
@@ -245,14 +268,34 @@ export default function AnnouncementsPage() {
         ));
       };
     
-      const handleComment = (postId: number) => {
-        setAnnouncements(announcements.map(post => 
-            post.id === postId ? { ...post, comments: post.comments + 1 } : post
-        ));
-        toast({
-            title: "Comentário adicionado!",
-            description: "Sua contagem de comentários foi atualizada.",
-        });
+      const toggleCommentSection = (postId: number) => {
+        setVisibleComments(prev => ({
+            ...prev,
+            [postId]: !prev[postId]
+        }));
+      };
+
+      const handleAddComment = (postId: number) => {
+        const commentContent = newComment[postId];
+        if (!commentContent || !commentContent.trim()) return;
+
+        setAnnouncements(announcements.map(post => {
+            if (post.id === postId) {
+                const newCommentToAdd: Comment = {
+                    author: { name: "Gerente", avatar: "https://picsum.photos/seed/user/40/40" },
+                    content: commentContent,
+                    time: "agora mesmo"
+                };
+                return {
+                    ...post,
+                    commentsCount: post.commentsCount + 1,
+                    commentsList: [...post.commentsList, newCommentToAdd]
+                };
+            }
+            return post;
+        }));
+
+        setNewComment(prev => ({ ...prev, [postId]: "" }));
       };
 
     return (
@@ -421,7 +464,9 @@ export default function AnnouncementsPage() {
                             <CardFooter className="flex flex-col items-start gap-4">
                                 <div className="flex gap-4 text-muted-foreground text-sm">
                                     <span>{post.likes} {post.likes === 1 ? 'Curtida' : 'Curtidas'}</span>
-                                    <span>{post.comments} {post.comments === 1 ? 'Comentário' : 'Comentários'}</span>
+                                    <button onClick={() => toggleCommentSection(post.id)} className="hover:underline">
+                                        {post.commentsCount} {post.commentsCount === 1 ? 'Comentário' : 'Comentários'}
+                                    </button>
                                 </div>
                                 <Separator />
                                 <div className="flex w-full gap-2">
@@ -429,11 +474,51 @@ export default function AnnouncementsPage() {
                                         <ThumbsUp className="mr-2 h-4 w-4" />
                                         Curtir
                                     </Button>
-                                    <Button variant="ghost" size="sm" className="flex-1" onClick={() => handleComment(post.id)}>
+                                    <Button variant="ghost" size="sm" className="flex-1" onClick={() => toggleCommentSection(post.id)}>
                                         <MessageCircle className="mr-2 h-4 w-4" />
                                         Comentar
                                     </Button>
                                 </div>
+                                {visibleComments[post.id] && (
+                                    <div className="w-full pt-4 space-y-4">
+                                        <Separator />
+                                        <div className="space-y-4">
+                                            {post.commentsList.map((comment, index) => (
+                                                <div key={index} className="flex gap-3">
+                                                    <Avatar className="h-8 w-8">
+                                                        <AvatarImage src={comment.author.avatar} />
+                                                        <AvatarFallback>{comment.author.name.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                    <div className="flex-1 bg-muted rounded-lg px-3 py-2">
+                                                        <div className="flex justify-between items-center">
+                                                            <p className="font-semibold text-sm">{comment.author.name}</p>
+                                                            <p className="text-xs text-muted-foreground">{comment.time}</p>
+                                                        </div>
+                                                        <p className="text-sm">{comment.content}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <Avatar className="h-8 w-8">
+                                                <AvatarImage src="https://picsum.photos/seed/user/40/40" />
+                                                <AvatarFallback>GE</AvatarFallback>
+                                            </Avatar>
+                                            <div className="flex-1 flex gap-2">
+                                                 <Textarea 
+                                                    placeholder="Escreva um comentário..." 
+                                                    rows={1}
+                                                    className="flex-1"
+                                                    value={newComment[post.id] || ""}
+                                                    onChange={(e) => setNewComment(prev => ({ ...prev, [post.id]: e.target.value }))}
+                                                />
+                                                <Button size="sm" onClick={() => handleAddComment(post.id)}>
+                                                    <Send className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </CardFooter>
                         </Card>
                     ))}
