@@ -45,6 +45,12 @@ export function UserAccessForm() {
   const [showPassword, setShowPassword] = useState(false);
   const form = useForm<UserAccessFormValues>({
     resolver: zodResolver(userAccessFormSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      role: "",
+      password: "",
+    },
   });
 
   async function onSubmit(data: UserAccessFormValues) {
