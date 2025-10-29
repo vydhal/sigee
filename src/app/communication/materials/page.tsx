@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Download, ExternalLink, Search, FileText, Book, FolderArchive, PlusCircle } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Search, FileText, Book, FolderArchive, PlusCircle, Upload } from "lucide-react";
 import Link from "next/link";
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -136,11 +136,15 @@ export default function MaterialsPage() {
         section: 'library',
         action: 'download' as 'download' | 'link',
         url: '',
-        type: ''
+        type: '',
+        file: null as File | null,
     });
 
     const handleAddMaterial = () => {
-        if (!newMaterial.title || !newMaterial.description || !newMaterial.category || !newMaterial.url) {
+        const isDownloadAndNoFile = newMaterial.action === 'download' && !newMaterial.file;
+        const isLinkAndNoUrl = newMaterial.action === 'link' && !newMaterial.url;
+
+        if (!newMaterial.title || !newMaterial.description || !newMaterial.category || isDownloadAndNoFile || isLinkAndNoUrl) {
             toast({
                 variant: 'destructive',
                 title: 'Campos Incompletos',
@@ -154,7 +158,7 @@ export default function MaterialsPage() {
             description: newMaterial.description,
             category: newMaterial.category,
             action: newMaterial.action,
-            url: newMaterial.url,
+            url: newMaterial.action === 'link' ? newMaterial.url : URL.createObjectURL(newMaterial.file!),
             type: newMaterial.type,
         };
 
@@ -173,10 +177,15 @@ export default function MaterialsPage() {
         });
         
         // Reset form and close dialog
-        setNewMaterial({ title: '', description: '', category: '', section: 'library', action: 'download', url: '', type: '' });
+        setNewMaterial({ title: '', description: '', category: '', section: 'library', action: 'download', url: '', type: '', file: null });
         setIsDialogOpen(false);
     }
     
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] || null;
+        setNewMaterial({ ...newMaterial, file, url: file ? file.name : '' });
+    };
+
     // TODO: Implement search logic
     const filteredLibrary = libraryItems;
     const filteredReports = reportItems;
@@ -252,10 +261,20 @@ export default function MaterialsPage() {
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="url" className="text-right">URL</Label>
-                                <Input id="url" placeholder="Link para o arquivo ou site" value={newMaterial.url} onChange={(e) => setNewMaterial({...newMaterial, url: e.target.value})} className="col-span-3" />
-                            </div>
+                            {newMaterial.action === 'download' ? (
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="file-upload" className="text-right">Arquivo</Label>
+                                    <div className="col-span-3">
+                                        <Input id="file-upload" type="file" onChange={handleFileChange} className="pt-2 text-xs" />
+                                        {newMaterial.file && <p className="text-xs text-muted-foreground mt-1">{newMaterial.file.name}</p>}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="url" className="text-right">URL</Label>
+                                    <Input id="url" placeholder="Link para o site" value={newMaterial.url} onChange={(e) => setNewMaterial({...newMaterial, url: e.target.value})} className="col-span-3" />
+                                </div>
+                            )}
                         </div>
                         <DialogFooter>
                             <Button onClick={handleAddMaterial}>Salvar Material</Button>
@@ -305,5 +324,3 @@ export default function MaterialsPage() {
         </DashboardLayout>
     )
 }
-
-    
