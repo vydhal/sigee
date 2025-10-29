@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PaeeForm } from "@/components/paee-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PeiForm } from "@/components/pei-form";
+import { DuaForm } from "@/components/dua-form";
 
 export default function NewPlanPage() {
   return (
@@ -28,10 +30,10 @@ export default function NewPlanPage() {
               <TabsTrigger value="paee">
                 <FileText className="mr-2"/>PAEE
               </TabsTrigger>
-              <TabsTrigger value="pei" disabled>
+              <TabsTrigger value="pei">
                 <File className="mr-2"/>PEI
               </TabsTrigger>
-              <TabsTrigger value="inclusivo" disabled>
+              <TabsTrigger value="inclusivo">
                 <BookOpen className="mr-2"/>Plano Inclusivo
               </TabsTrigger>
             </TabsList>
@@ -49,11 +51,27 @@ export default function NewPlanPage() {
             </TabsContent>
             
             <TabsContent value="pei">
-              {/* Formulário PEI será adicionado aqui */}
+               <Card>
+                <CardHeader>
+                  <CardTitle>Plano de Ensino Individualizado (PEI)</CardTitle>
+                  <CardDescription>Preencha todos os campos para detalhar o plano.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PeiForm />
+                </CardContent>
+              </Card>
             </TabsContent>
 
             <TabsContent value="inclusivo">
-             {/* Formulário Plano Inclusivo será adicionado aqui */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Plano Inclusivo (Desenho Universal da Aprendizagem - DUA)</CardTitle>
+                  <CardDescription>Preencha todos os campos para detalhar o plano.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <DuaForm />
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
 
