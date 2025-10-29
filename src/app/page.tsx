@@ -1,94 +1,154 @@
-import { DashboardLayout } from '@/components/dashboard-layout';
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  AreaChart,
-  ArrowRight,
-  FilePlus2,
-  GraduationCap,
-  Users,
-} from "lucide-react"
-import Link from 'next/link';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, CheckCircle, GraduationCap, Users, Bot } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
 
-const kpiCards = [
-    { title: "Estudantes Atendidos", value: "1,250", change: "+15.2%", icon: GraduationCap },
-    { title: "Profissionais Ativos", value: "85", change: "+5", icon: Users },
-    { title: "Planos em Andamento", value: "940", change: "-2.1%", icon: FilePlus2 },
-    { title: "Relatórios Gerados", value: "320", change: "+8.9%", icon: AreaChart },
-];
-
-export default function Home() {
+function Logo() {
   return (
-    <DashboardLayout>
-        <div className="flex flex-col gap-8">
-            <div className="flex flex-col gap-2">
-                <h1 className="font-headline text-3xl font-bold tracking-tight">Dashboard</h1>
-                <p className="text-muted-foreground">Visão geral do sistema EducaTech Inclusiva.</p>
-            </div>
+    <svg width="48" height="48" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 3.5L4.5 9.75V22.25L16 28.5L27.5 22.25V9.75L16 3.5Z" fill="hsl(var(--primary))"/>
+      <path d="M16 13V28.5L4.5 22.25V9.75L16 13Z" fill="hsl(var(--primary))" fillOpacity="0.5"/>
+      <path d="M21 12.5L16 15.5L11 12.5L16 9.5L21 12.5Z" stroke="hsl(var(--primary-foreground))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {kpiCards.map((card) => (
-                    <Card key={card.title}>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-                            <card.icon className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{card.value}</div>
-                            <p className="text-xs text-muted-foreground">{card.change} desde o mês passado</p>
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
+const features = [
+    {
+        icon: GraduationCap,
+        title: "Gestão de Estudantes",
+        description: "Centralize informações, diagnósticos e planos de desenvolvimento individuais.",
+    },
+    {
+        icon: Users,
+        title: "Equipe Multidisciplinar",
+        description: "Gerencie profissionais, suas especialidades e alocações nas escolas.",
+    },
+    {
+        icon: Bot,
+        title: "IA como Aliada",
+        description: "Utilize inteligência artificial para auxiliar na criação de proposições de caso.",
+    }
+]
 
-            <div className="grid gap-6 lg:grid-cols-2">
-                <Card className="col-span-1 lg:col-span-1 flex flex-col bg-primary text-primary-foreground">
-                    <CardHeader>
-                        <CardTitle className="font-headline">Iniciar um Novo Processo</CardTitle>
-                        <CardDescription className="text-primary-foreground/80">
-                        Comece a criar uma nova proposição de caso para um estudante.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-grow">
-                        <p className="text-sm text-primary-foreground/90">
-                        Utilize nossa ferramenta assistida por IA para gerar sugestões de ações e identificar as partes relevantes a serem envolvidas.
-                        </p>
-                    </CardContent>
-                    <CardFooter>
-                        <Link href="/proposals/new" passHref>
-                            <Button variant="secondary">
-                                Criar Proposição de Caso <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        </Link>
-                    </CardFooter>
-                </Card>
-                
-                <Card className="col-span-1 lg:col-span-1 flex flex-col">
-                    <CardHeader>
-                        <CardTitle className="font-headline">Acesso Rápido</CardTitle>
-                        <CardDescription>
-                        Navegue para as principais seções do sistema.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-grow grid grid-cols-2 gap-4">
-                        <Link href="/students" passHref><Button variant="outline" className="w-full justify-start">Ver Estudantes</Button></Link>
-                        <Link href="/professionals" passHref><Button variant="outline" className="w-full justify-start">Ver Profissionais</Button></Link>
-                        <Link href="/plans" passHref><Button variant="outline" className="w-full justify-start">Gerenciar Planos</Button></Link>
-                        <Link href="/reports" passHref><Button variant="outline" className="w-full justify-start">Visualizar Relatórios</Button></Link>
-                    </CardContent>
-                    <CardFooter>
-                       <p className="text-xs text-muted-foreground">Use o menu lateral para mais opções.</p>
-                    </CardFooter>
-                </Card>
+export default function LandingPage() {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <header className="px-4 lg:px-6 h-16 flex items-center border-b">
+        <Link href="/" className="flex items-center justify-center gap-2">
+          <Logo />
+          <span className="text-xl font-bold font-headline">SIGEE</span>
+        </Link>
+        <nav className="ml-auto flex gap-4 sm:gap-6">
+          <Link className="text-sm font-medium hover:underline underline-offset-4" href="#features">
+            Funcionalidades
+          </Link>
+          <Link className="text-sm font-medium hover:underline underline-offset-4" href="#contact">
+            Contato
+          </Link>
+          <Button asChild>
+            <Link href="/dashboard">Acessar o Sistema</Link>
+          </Button>
+        </nav>
+      </header>
+      <main className="flex-1">
+        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-background">
+          <div className="container px-4 md:px-6">
+            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
+              <div className="flex flex-col justify-center space-y-4">
+                <div className="space-y-2">
+                  <h1 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl xl:text-6xl/none">
+                    SIGEE: Transformando a Gestão da Educação Especial
+                  </h1>
+                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                    O Sistema Integrado de Gestão da Educação Especial (SIGEE) centraliza, otimiza e humaniza o acompanhamento de estudantes, unindo tecnologia e pedagogia.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2 min-[400px]:flex-row">
+                  <Button asChild size="lg">
+                    <Link href="/dashboard">
+                      Acessar o Dashboard
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+              <Image
+                src="https://picsum.photos/seed/landing/600/400"
+                width="600"
+                height="400"
+                alt="Hero"
+                data-ai-hint="teamwork education"
+                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
+              />
             </div>
-        </div>
-    </DashboardLayout>
+          </div>
+        </section>
+        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">Principais Funcionalidades</div>
+                <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Uma Plataforma Completa</h2>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  Desde o cadastro do estudante até a geração de relatórios e colaboração em tempo real, o SIGEE oferece as ferramentas que sua equipe precisa.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3 mt-12">
+              {features.map((feature) => (
+                <div key={feature.title} className="grid gap-1">
+                    <div className="flex items-center gap-2">
+                        <feature.icon className="h-6 w-6 text-primary" />
+                        <h3 className="text-lg font-bold">{feature.title}</h3>
+                    </div>
+                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+                </div>
+              ))}
+            </div>
+             <div className="mx-auto mt-12 max-w-4xl">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>E muito mais...</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 text-green-500" /> Planos Pedagógicos (PAEE, PEI)</div>
+                        <div className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 text-green-500" /> Agenda de Atendimentos</div>
+                        <div className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 text-green-500" /> Comunicação (Chat e Mural)</div>
+                        <div className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 text-green-500" /> Relatórios e Indicadores</div>
+                        <div className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 text-green-500" /> Repositório de Materiais</div>
+                        <div className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 text-green-500" /> Controle de Acessos</div>
+                    </CardContent>
+                 </Card>
+             </div>
+          </div>
+        </section>
+        <section id="contact" className="w-full py-12 md:py-24 lg:py-32 border-t">
+            <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
+                <div className="space-y-3">
+                <h2 className="text-3xl font-bold font-headline tracking-tighter md:text-4xl/tight">Pronto para transformar sua gestão?</h2>
+                <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                    Entre em contato para uma demonstração ou para saber mais sobre como o SIGEE pode se adaptar às suas necessidades.
+                </p>
+                </div>
+                <div className="mx-auto w-full max-w-sm space-y-2">
+                    <Button type="submit" size="lg">Entre em Contato</Button>
+                </div>
+            </div>
+        </section>
+      </main>
+      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
+        <p className="text-xs text-muted-foreground">&copy; 2024 SIGEE. Todos os direitos reservados.</p>
+        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
+          <Link className="text-xs hover:underline underline-offset-4" href="#">
+            Termos de Serviço
+          </Link>
+          <Link className="text-xs hover:underline underline-offset-4" href="#">
+            Política de Privacidade
+          </Link>
+        </nav>
+      </footer>
+    </div>
   );
 }

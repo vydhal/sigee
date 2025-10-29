@@ -36,7 +36,7 @@ function Logo() {
 }
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/proposals/new', label: 'Proposição de Caso', icon: FilePlus2 },
   { href: '/students', label: 'Estudantes', icon: GraduationCap },
   { href: '/professionals', label: 'Profissionais', icon: BookUser },
@@ -53,7 +53,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <SidebarHeader>
             <div className="flex items-center gap-3">
               <Logo />
-              <h1 className="font-headline text-lg font-semibold text-sidebar-foreground">EducaTech</h1>
+              <h1 className="font-headline text-lg font-semibold text-sidebar-foreground">SIGEE</h1>
             </div>
           </SidebarHeader>
           <SidebarContent>

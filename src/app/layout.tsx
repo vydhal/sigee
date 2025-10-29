@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { UserAccessProvider } from '@/contexts/user-access-context';
 
 export const metadata: Metadata = {
-  title: 'EducaTech Inclusiva',
+  title: 'SIGEE – Sistema Integrado de Gestão da Educação Especial',
   description: 'Sistema de Gestão para Educação Especial Inclusiva',
 };
 
