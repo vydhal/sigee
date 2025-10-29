@@ -9,6 +9,7 @@ import { ArrowLeft, Send, Paperclip } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import { DashboardLayout } from '@/components/dashboard-layout';
 
 
 const initialChannels = [
@@ -23,7 +24,7 @@ const initialUsers = [
     { id: 'user3', name: 'Sofia Costa', avatar: 'https://picsum.photos/seed/PROF003/40/40', online: true },
 ];
 
-const initialMessages = {
+const initialMessages: { [key: string]: { author: { name: string; avatar: string }; content: string; time: string; isOwn: boolean }[] } = {
     geral: [
         {
             author: { name: 'Coordenação', avatar: 'https://picsum.photos/seed/coord/40/40' },
@@ -63,7 +64,7 @@ const initialMessages = {
 };
 
 export default function ChatPage() {
-    const [selectedChat, setSelectedChat] = useState(initialChannels[0]);
+    const [selectedChat, setSelectedChat] = useState<{id: string, name: string}>(initialChannels[0]);
     const [messages, setMessages] = useState(initialMessages[selectedChat.id]);
     const [newMessage, setNewMessage] = useState('');
 
