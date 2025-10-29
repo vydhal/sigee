@@ -79,10 +79,12 @@ export default function AccessManagementPage() {
                     <h1 className="font-headline text-3xl font-bold tracking-tight">Usuários e Acessos</h1>
                     <p className="text-muted-foreground">Gerencie usuários e suas permissões no sistema.</p>
                 </div>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Convidar Usuário
-                </Button>
+                <Link href="/settings/access/new" passHref>
+                    <Button>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Criar Usuário
+                    </Button>
+                </Link>
             </div>
             <Card className="mt-8">
                 <CardHeader>
