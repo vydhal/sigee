@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useFormState, useFormStatus } from 'react-dom';
@@ -43,7 +44,7 @@ const schoolQuestions = [
     "Quais são as principais habilidades e potencialidades do aluno, segundo os professores?",
     "Qual é o motivo que levou o professor de sala de aula solicitar os serviços do AEE para esse aluno?",
     "A escola dispõe de recursos de acessibilidade para o aluno? Quais os recursos humanos e materiais necessários?",
-    "Quem avaliou os recursos utilizados por esse aluno? Eles atendem às suas necessidades?", 
+    "Quem avaliou os recursos utilizados por esse aluno? Eles atendem às suas necessidades?",
     "Como é o envolvimento afetivo, social da turma com o aluno?",
     "Qual é a opinião da escola sobre seu desenvolvimento escolar?",
 ];
@@ -58,20 +59,33 @@ const familyQuestions = [
 
 const initialState: FormState = { message: '' };
 
-function QuestionHelper({ title, questions }: { title: string; questions: string[] }) {
-    return (
-        <Accordion type="single" collapsible className="w-full mb-2">
-            <AccordionItem value="item-1">
-                <AccordionTrigger className="text-sm text-muted-foreground hover:no-underline">Ver perguntas de apoio</AccordionTrigger>
-                <AccordionContent>
-                    <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-                        {questions.map((q, i) => <li key={i}>{q}</li>)}
-                    </ul>
-                </AccordionContent>
-            </AccordionItem>
-        </Accordion>
-    )
+function QuestionInputs({
+  title,
+  questions,
+  namePrefix,
+}: {
+  title: string;
+  questions: string[];
+  namePrefix: 'student' | 'school' | 'family';
+}) {
+  return (
+    <div className="space-y-4">
+      <h3 className="font-semibold text-base">{title}</h3>
+      {questions.map((q, i) => (
+        <div key={`${namePrefix}-${i}`} className="space-y-2">
+          <Label htmlFor={`${namePrefix}-q${i}`} className="text-sm font-medium text-muted-foreground">{q}</Label>
+          <Textarea
+            id={`${namePrefix}-q${i}`}
+            name={`${namePrefix}-q${i}`}
+            placeholder="Sua resposta aqui..."
+            rows={2}
+          />
+        </div>
+      ))}
+    </div>
+  );
 }
+
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -127,26 +141,26 @@ export function CaseProposalForm() {
                 {state.errors?.studentName && <p className="text-sm font-medium text-destructive">{state.errors.studentName[0]}</p>}
             </div>
 
-            <div className="space-y-2">
-                <Label htmlFor="studentInfo" className="font-semibold text-base">Informações do Aluno</Label>
-                <QuestionHelper title="Perguntas de apoio (aluno)" questions={studentQuestions} />
-                <Textarea id="studentInfo" name="studentInfo" placeholder="Descreva aqui as informações sobre o aluno..." rows={8} />
-                {state.errors?.studentInfo && <p className="text-sm font-medium text-destructive">{state.errors.studentInfo[0]}</p>}
-            </div>
-
-            <div className="space-y-2">
-                <Label htmlFor="schoolInfo" className="font-semibold text-base">Informações da Escola</Label>
-                <QuestionHelper title="Perguntas de apoio (escola)" questions={schoolQuestions} />
-                <Textarea id="schoolInfo" name="schoolInfo" placeholder="Descreva aqui as informações sobre a escola..." rows={8} />
-                {state.errors?.schoolInfo && <p className="text-sm font-medium text-destructive">{state.errors.schoolInfo[0]}</p>}
-            </div>
-
-            <div className="space-y-2">
-                <Label htmlFor="familyInfo" className="font-semibold text-base">Informações da Família</Label>
-                <QuestionHelper title="Perguntas de apoio (família)" questions={familyQuestions} />
-                <Textarea id="familyInfo" name="familyInfo" placeholder="Descreva aqui as informações sobre a família..." rows={8} />
-                {state.errors?.familyInfo && <p className="text-sm font-medium text-destructive">{state.errors.familyInfo[0]}</p>}
-            </div>
+            <Accordion type="multiple" className="w-full space-y-4">
+              <AccordionItem value="student-info">
+                  <AccordionTrigger className="text-xl font-headline border rounded-md px-4 py-3 hover:no-underline bg-background">Informações do Aluno</AccordionTrigger>
+                  <AccordionContent className="pt-4 px-4">
+                      <QuestionInputs title="" questions={studentQuestions} namePrefix="student" />
+                  </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="school-info">
+                  <AccordionTrigger className="text-xl font-headline border rounded-md px-4 py-3 hover:no-underline bg-background">Informações da Escola</AccordionTrigger>
+                  <AccordionContent className="pt-4 px-4">
+                      <QuestionInputs title="" questions={schoolQuestions} namePrefix="school" />
+                  </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="family-info">
+                  <AccordionTrigger className="text-xl font-headline border rounded-md px-4 py-3 hover:no-underline bg-background">Informações da Família</AccordionTrigger>
+                  <AccordionContent className="pt-4 px-4">
+                      <QuestionInputs title="" questions={familyQuestions} namePrefix="family" />
+                  </AccordionContent>
+              </AccordionItem>
+            </Accordion>
             
             <div className="flex justify-end">
                 <SubmitButton />

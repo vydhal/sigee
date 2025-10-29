@@ -1,3 +1,4 @@
+
 'use server';
 
 import { generateCaseProposals, GenerateCaseProposalsInput, GenerateCaseProposalsOutput } from '@/ai/flows/generate-case-proposals';
@@ -22,15 +23,32 @@ export type FormState = {
   };
 };
 
+function collectAndFormatAnswers(formData: FormData, prefix: string): string {
+    const answers: string[] = [];
+    let i = 0;
+    while (formData.has(`${prefix}-q${i}`)) {
+        const question = (formData.get(`${prefix}-q${i}`) as string) || "";
+        answers.push(question);
+        i++;
+    }
+    return answers.filter(a => a.trim() !== "").join('\\n- ');
+}
+
+
 export async function handleGenerateProposal(
   prevState: FormState,
   formData: FormData
 ): Promise<FormState> {
+
+  const studentInfo = collectAndFormatAnswers(formData, 'student');
+  const schoolInfo = collectAndFormatAnswers(formData, 'school');
+  const familyInfo = collectAndFormatAnswers(formData, 'family');
+
   const rawFormData = {
     studentName: formData.get('studentName'),
-    studentInfo: formData.get('studentInfo'),
-    schoolInfo: formData.get('schoolInfo'),
-    familyInfo: formData.get('familyInfo'),
+    studentInfo,
+    schoolInfo,
+    familyInfo,
   };
 
   const validatedFields = formSchema.safeParse(rawFormData);
